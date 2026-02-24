@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 Chi Tiêu Học Sinh</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #20243a;
+    --border: #2a2f45;
+    --accent1: #f7c948;
+    --accent2: #ff6b6b;
+    --accent3: #4ecdc4;
+    --accent4: #a78bfa;
+    --accent5: #fb923c;
+    --text: #e8ecf4;
+    --muted: #7a849e;
+    --cat1: #f7c948;
+    --cat2: #4ecdc4;
+    --cat3: #ff6b6b;
+    --cat4: #a78bfa;
+    --cat5: #fb923c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Noise texture */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:0;
+  }
+
+  header {
+    padding: 2rem 2.5rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: relative;
+    z-index:1;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: 1.7rem;
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .month-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index:1;
+  }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .sum-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 1.4rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .sum-card:hover { transform: translateY(-3px); }
+  .sum-card::after {
+    content:'';
+    position:absolute;
+    top:-30px;right:-30px;
+    width:80px;height:80px;
+    border-radius:50%;
+    opacity:0.12;
+  }
+  .sum-card.c1::after { background:var(--cat1); }
+  .sum-card.c2::after { background:var(--cat2); }
+  .sum-card.c3::after { background:var(--cat3); }
+  .sum-card.c4::after { background:var(--cat4); }
+  .sum-card.c5::after { background:var(--cat5); }
+  .sum-card .icon { font-size:1.6rem; margin-bottom:0.5rem; }
+  .sum-card .label { font-size:0.75rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+  .sum-card .amount {
+    font-family:'Baloo 2',cursive;
+    font-size:1.3rem;
+    font-weight:700;
+    margin-top:0.2rem;
+  }
+  .sum-card.c1 .amount { color:var(--cat1); }
+  .sum-card.c2 .amount { color:var(--cat2); }
+  .sum-card.c3 .amount { color:var(--cat3); }
+  .sum-card.c4 .amount { color:var(--cat4); }
+  .sum-card.c5 .amount { color:var(--cat5); }
+  .sum-card .percent {
+    font-size:0.72rem;
+    color:var(--muted);
+    margin-top:0.15rem;
+  }
+
+  /* Total banner */
+  .total-banner {
+    background: linear-gradient(135deg, #1e2235, #252a42);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    gap: 1rem;
+  }
+  .total-banner .t-label {
+    font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:1px;
+  }
+  .total-banner .t-amount {
+    font-family:'Baloo 2',cursive;
+    font-size:2.2rem;
+    font-weight:800;
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .total-banner .t-count {
+    font-size:0.82rem;
+    color:var(--muted);
+  }
+  .btn-clear {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: var(--accent2);
+    padding: 0.6rem 1.2rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:0.82rem;
+    transition: all 0.2s;
+    white-space:nowrap;
+  }
+  .btn-clear:hover { background:rgba(255,107,107,0.2); }
+
+  /* Layout: form + charts */
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  @media(max-width:900px){ .layout { grid-template-columns:1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem;
+  }
+  .panel-title {
+    font-family:'Baloo 2',cursive;
+    font-weight:700;
+    font-size:1rem;
+    color:var(--text);
+    margin-bottom:1.2rem;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .panel-title span.badge {
+    background:var(--border);
+    font-size:0.7rem;
+    padding:0.2rem 0.5rem;
+    border-radius:6px;
+    color:var(--muted);
+    font-family:'Nunito',sans-serif;
+  }
+
+  /* Form */
+  .form-group { margin-bottom:1rem; }
+  .form-group label {
+    display:block;
+    font-size:0.78rem;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin-bottom:0.4rem;
+  }
+  .form-group select, .form-group input {
+    width:100%;
+    background:#11141f;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:0.75rem 1rem;
+    border-radius:12px;
+    font-family:'Nunito',sans-serif;
+    font-size:0.95rem;
+    outline:none;
+    transition: border-color 0.2s;
+  }
+  .form-group select:focus, .form-group input:focus {
+    border-color: var(--accent1);
+    box-shadow: 0 0 0 3px rgba(247,201,72,0.08);
+  }
+  .form-group select option { background:#1a1d27; }
+
+  .cat-pills {
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.5rem;
+    margin-bottom:1rem;
+  }
+  .cat-pill {
+    padding:0.45rem 0.9rem;
+    border-radius:20px;
+    border: 1px solid var(--border);
+    background:transparent;
+    color:var(--muted);
+    font-family:'Nunito',sans-serif;
+    font-size:0.8rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:all 0.18s;
+  }
+  .cat-pill.active { color: #0f1117 !important; border-color: transparent; }
+  .cat-pill[data-cat="0"].active { background:var(--cat1); }
+  .cat-pill[data-cat="1"].active { background:var(--cat2); }
+  .cat-pill[data-cat="2"].active { background:var(--cat3); }
+  .cat-pill[data-cat="3"].active { background:var(--cat4); }
+  .cat-pill[data-cat="4"].active { background:var(--cat5); }
+
+  .btn-add {
+    width:100%;
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    border:none;
+    color:#0f1117;
+    padding:0.85rem;
+    border-radius:12px;
+    font-family:'Baloo 2',cursive;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top:0.5rem;
+  }
+  .btn-add:hover { opacity:0.9; }
+  .btn-add:active { transform:scale(0.98); }
+
+  /* Charts area */
+  .charts-panel {
+    display:flex;
+    flex-direction:column;
+    gap:1.5rem;
+  }
+  .chart-box {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:1.5rem;
+    flex:1;
+  }
+  .chart-wrap {
+    position:relative;
+    height:220px;
+  }
+
+  /* History */
+  .history-panel {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:1.5rem;
+  }
+  .history-list {
+    display:flex;
+    flex-direction:column;
+    gap:0.6rem;
+    max-height:320px;
+    overflow-y:auto;
+    padding-right:4px;
+  }
+  .history-list::-webkit-scrollbar { width:4px; }
+  .history-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+  .hist-item {
+    display:flex;
+    align-items:center;
+    gap:0.8rem;
+    background:#11141f;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:0.75rem 1rem;
+    transition: transform 0.15s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateX(-10px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+  .hist-item:hover { transform:translateX(4px); }
+  .hist-icon { font-size:1.3rem; width:32px; text-align:center; }
+  .hist-info { flex:1; }
+  .hist-cat { font-size:0.75rem; font-weight:700; color:var(--muted); }
+  .hist-note { font-size:0.88rem; color:var(--text); }
+  .hist-amount { font-family:'Baloo 2',cursive; font-weight:700; font-size:0.95rem; }
+  .hist-date { font-size:0.7rem; color:var(--muted); margin-top:1px; }
+  .hist-del {
+    background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem;
+    opacity:0.5; transition:opacity 0.2s;
+  }
+  .hist-del:hover { opacity:1; color:var(--accent2); }
+
+  .empty-state {
+    text-align:center;
+    padding:2.5rem 1rem;
+    color:var(--muted);
+    font-size:0.9rem;
+  }
+  .empty-state .e-icon { font-size:2.5rem; margin-bottom:0.5rem; }
+
+  /* Toast */
+  .toast {
+    position:fixed;
+    bottom:2rem;
+    right:2rem;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-left: 4px solid var(--accent1);
+    color:var(--text);
+    padding:0.9rem 1.3rem;
+    border-radius:12px;
+    font-size:0.88rem;
+    font-weight:600;
+    z-index:999;
+    transform:translateY(100px);
+    opacity:0;
+    transition:all 0.3s;
+    pointer-events:none;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* Budget bar */
+  .budget-section { margin-top:1.2rem; }
+  .bud-row {
+    display:flex; align-items:center; gap:0.8rem; margin-bottom:0.7rem;
+  }
+  .bud-icon { font-size:1.1rem; width:24px; text-align:center; }
+  .bud-info { flex:1; }
+  .bud-top { display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.3rem; }
+  .bud-name { font-weight:700; color:var(--text); }
+  .bud-val { color:var(--muted); }
+  .bud-bar { background:var(--border); border-radius:99px; height:6px; overflow:hidden; }
+  .bud-fill { height:100%; border-radius:99px; transition:width 0.6s ease; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💸 Chi Tiêu Học Sinh</div>
+  <div class="month-label" id="monthLabel"></div>
+</header>
+
+<main>
+  <!-- Summary Cards -->
+  <div class="summary-grid" id="summaryGrid"></div>
+
+  <!-- Total Banner -->
+  <div class="total-banner">
+    <div>
+      <div class="t-label">Tổng Chi Tiêu</div>
+      <div class="t-amount" id="totalAmount">0 ₫</div>
+      <div class="t-count" id="totalCount">0 khoản chi</div>
+    </div>
+    <button class="btn-clear" onclick="clearAll()">🗑 Xóa tất cả</button>
+  </div>
+
+  <!-- Form + Charts -->
+  <div class="layout">
+    <!-- Form Panel -->
+    <div class="panel">
+      <div class="panel-title">➕ Thêm Chi Tiêu</div>
+
+      <div class="form-group">
+        <label>Danh mục</label>
+        <div class="cat-pills" id="catPills"></div>
+        <input type="hidden" id="selectedCat" value="0">
+      </div>
+
+      <div class="form-group">
+        <label>Số tiền (₫)</label>
+        <input type="number" id="amountInput" placeholder="Ví dụ: 25000" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>Ghi chú (không bắt buộc)</label>
+        <input type="text" id="noteInput" placeholder="Ví dụ: ăn bún bò buổi trưa">
+      </div>
+
+      <button class="btn-add" onclick="addEntry()">✅ Thêm vào danh sách</button>
+
+      <!-- Budget bars -->
+      <div class="budget-section">
+        <div class="panel-title" style="margin-top:1.2rem;">📊 Phân bổ chi tiêu</div>
+        <div id="budgetBars"></div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-panel">
+      <div class="chart-box">
+        <div class="panel-title">🍩 Biểu đồ tròn <span class="badge">Tỷ lệ %</span></div>
+        <div class="chart-wrap">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <div class="panel-title">📊 Biểu đồ cột <span class="badge">Theo danh mục</span></div>
+        <div class="chart-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-panel">
+    <div class="panel-title">🕒 Lịch sử chi tiêu <span class="badge" id="histBadge">0 mục</span></div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = [
+  { id:0, icon:'🍜', name:'Ăn uống',  color:'#f7c948', bg:'rgba(247,201,72,0.15)' },
+  { id:1, icon:'📚', name:'Học tập',  color:'#4ecdc4', bg:'rgba(78,205,196,0.15)' },
+  { id:2, icon:'🛵', name:'Đi lại',   color:'#ff6b6b', bg:'rgba(255,107,107,0.15)' },
+  { id:3, icon:'🎮', name:'Giải trí', color:'#a78bfa', bg:'rgba(167,139,250,0.15)' },
+  { id:4, icon:'📦', name:'Khác',     color:'#fb923c', bg:'rgba(251,146,60,0.15)' },
+];
+
+let entries = JSON.parse(localStorage.getItem('chiTieu_entries') || '[]');
+let pieChart, barChart;
+let selectedCat = 0;
+
+function fmt(n) {
+  return new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+}
+
+function init() {
+  // Month label
+  const now = new Date();
+  document.getElementById('monthLabel').textContent =
+    `Tháng ${now.getMonth()+1}/${now.getFullYear()}`;
+
+  // Cat pills
+  const pillContainer = document.getElementById('catPills');
+  CATS.forEach(c => {
+    const p = document.createElement('button');
+    p.className = 'cat-pill' + (c.id===0?' active':'');
+    p.dataset.cat = c.id;
+    p.textContent = c.icon + ' ' + c.name;
+    p.onclick = () => {
+      document.querySelectorAll('.cat-pill').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      selectedCat = c.id;
+      document.getElementById('selectedCat').value = c.id;
+    };
+    pillContainer.appendChild(p);
+  });
+
+  initCharts();
+  renderAll();
+}
+
+function initCharts() {
+  Chart.defaults.color = '#7a849e';
+  Chart.defaults.borderColor = '#2a2f45';
+
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  pieChart = new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+      labels: CATS.map(c => c.icon+' '+c.name),
+      datasets:[{
+        data: [0,0,0,0,0],
+        backgroundColor: CATS.map(c=>c.bg),
+        borderColor: CATS.map(c=>c.color),
+        borderWidth: 2,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      cutout:'65%',
+      plugins:{
+        legend:{ position:'right', labels:{ boxWidth:12, padding:14, font:{family:'Nunito',size:12} } },
+        tooltip:{
+          callbacks:{ label: ctx => ' '+fmt(ctx.raw) }
+        }
+      }
+    }
+  });
+
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  barChart = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: CATS.map(c => c.icon+' '+c.name),
+      datasets:[{
+        label:'Chi tiêu (₫)',
+        data:[0,0,0,0,0],
+        backgroundColor: CATS.map(c=>c.bg),
+        borderColor: CATS.map(c=>c.color),
+        borderWidth: 2,
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ display:false },
+        tooltip:{ callbacks:{ label: ctx => ' '+fmt(ctx.raw) } }
+      },
+      scales:{
+        x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ font:{family:'Nunito',size:11} } },
+        y:{
+          grid:{ color:'rgba(255,255,255,0.04)' },
+          ticks:{
+            font:{family:'Nunito',size:11},
+            callback: v => new Intl.NumberFormat('vi-VN',{notation:'compact'}).format(v)+'₫'
+          }
+        }
+      }
+    }
+  });
+}
+
+function getTotals() {
+  const totals = [0,0,0,0,0];
+  entries.forEach(e => { totals[e.cat] += e.amount; });
+  return totals;
+}
+
+function renderAll() {
+  const totals = getTotals();
+  const grand = totals.reduce((a,b)=>a+b,0);
+
+  // Summary cards
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = '';
+  CATS.forEach((c,i) => {
+    const pct = grand > 0 ? ((totals[i]/grand)*100).toFixed(1) : '0.0';
+    const div = document.createElement('div');
+    div.className = `sum-card c${i+1}`;
+    div.innerHTML = `
+      <div class="icon">${c.icon}</div>
+      <div class="label">${c.name}</div>
+      <div class="amount">${fmt(totals[i])}</div>
+      <div class="percent">${pct}% tổng chi</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  // Total banner
+  document.getElementById('totalAmount').textContent = fmt(grand);
+  document.getElementById('totalCount').textContent = entries.length + ' khoản chi';
+
+  // Charts
+  pieChart.data.datasets[0].data = totals;
+  pieChart.update();
+  barChart.data.datasets[0].data = totals;
+  barChart.update();
+
+  // Budget bars
+  const bb = document.getElementById('budgetBars');
+  bb.innerHTML = '';
+  CATS.forEach((c,i) => {
+    const pct = grand > 0 ? Math.round((totals[i]/grand)*100) : 0;
+    bb.innerHTML += `
+      <div class="bud-row">
+        <div class="bud-icon">${c.icon}</div>
+        <div class="bud-info">
+          <div class="bud-top">
+            <span class="bud-name">${c.name}</span>
+            <span class="bud-val">${fmt(totals[i])}</span>
+          </div>
+          <div class="bud-bar">
+            <div class="bud-fill" style="width:${pct}%;background:${c.color}"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  // History
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  document.getElementById('histBadge').textContent = entries.length + ' mục';
+  if(entries.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="e-icon">📭</div>Chưa có khoản chi nào. Hãy thêm chi tiêu đầu tiên!</div>`;
+    return;
+  }
+  const sorted = [...entries].reverse();
+  list.innerHTML = sorted.map(e => {
+    const c = CATS[e.cat];
+    return `
+      <div class="hist-item">
+        <div class="hist-icon">${c.icon}</div>
+        <div class="hist-info">
+          <div class="hist-cat">${c.name}</div>
+          <div class="hist-note">${e.note || '(không có ghi chú)'}</div>
+          <div class="hist-date">🕐 ${e.date}</div>
+        </div>
+        <div class="hist-amount" style="color:${c.color}">${fmt(e.amount)}</div>
+        <button class="hist-del" onclick="deleteEntry('${e.id}')">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function addEntry() {
+  const amount = parseFloat(document.getElementById('amountInput').value);
+  const note = document.getElementById('noteInput').value.trim();
+
+  if(!amount || amount <= 0) {
+    showToast('⚠️ Vui lòng nhập số tiền hợp lệ!', '#ff6b6b');
+    return;
+  }
+
+  const now = new Date();
+  const dateStr = now.toLocaleString('vi-VN', {hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+
+  const entry = {
+    id: Date.now().toString(),
+    cat: selectedCat,
+    amount,
+    note,
+    date: dateStr
+  };
+
+  entries.push(entry);
+  localStorage.setItem('chiTieu_entries', JSON.stringify(entries));
+
+  document.getElementById('amountInput').value = '';
+  document.getElementById('noteInput').value = '';
+
+  renderAll();
+  showToast(`✅ Đã thêm ${fmt(amount)} vào ${CATS[selectedCat].icon} ${CATS[selectedCat].name}`);
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  localStorage.setItem('chiTieu_entries', JSON.stringify(entries));
+  renderAll();
+  showToast('🗑 Đã xóa khoản chi', '#fb923c');
+}
+
+function clearAll() {
+  if(entries.length === 0) { showToast('⚠️ Không có dữ liệu để xóa!','#fb923c'); return; }
+  if(confirm('Bạn có chắc muốn xóa tất cả dữ liệu chi tiêu không?')) {
+    entries = [];
+    localStorage.setItem('chiTieu_entries', JSON.stringify(entries));
+    renderAll();
+    showToast('🗑 Đã xóa toàn bộ dữ liệu');
+  }
+}
+
+function showToast(msg, color='#f7c948') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = color;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Enter to submit
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter') addEntry();
+});
+
+init();
+</script>
+</body>
+</html>
